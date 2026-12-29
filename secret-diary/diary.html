@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Secret Diary</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script&family=Caveat&family=Indie+Flower&family=Shadows+Into+Light&family=Playfair+Display&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:12px;color:#5a2c45;font:16px Georgia,serif;background:url(wallpaper.jpg) center/cover fixed,radial-gradient(circle at 20% 15%,#fff 0,transparent 30%),linear-gradient(160deg,#ffe3ee,#e9dcff 55%,#ffd6e7) fixed}
+main{max-width:560px;margin:auto}button,select,input{font:inherit;color:inherit;border:1px solid #d9a0b8;border-radius:12px;background:#fff;padding:7px 10px}button{background:#ffe1ec}
+.book{aspect-ratio:3/4;width:min(100%,66vh);margin:4vh auto;border-radius:8px 22px 22px 8px;background:url(cover.jpg) center/cover,linear-gradient(135deg,#f6b6cc,#fbd3e0 50%,#eea0bd);box-shadow:-10px 0 0 #c97696,0 20px 40px #8a3b6055;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;padding:6%}
+.book div{border:3px double #b8893a;outline:1px solid #b8893a;outline-offset:7px;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;border-radius:40% 40% 12px 12px;font:44px 'Great Vibes',cursive;color:#7a3355}
+.page{background:repeating-linear-gradient(#fffaf7 0 31px,#f3d3df 31px 32px);border-radius:6px 18px 18px 6px;box-shadow:-7px 0 0 #e8a9c0,0 12px 30px #8a3b6040;padding:16px;min-height:75vh;display:flex;flex-direction:column}
+form{display:grid;gap:10px}.row,#tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:6px 0}
+#text{flex:1;outline:0;line-height:32px;font:22px/32px Caveat,cursive;overflow-wrap:anywhere}#text img{border-radius:10px;margin:4px 8px}
+#emo{display:none;max-height:170px;overflow:auto;background:#fff;border-radius:12px;font-size:26px}#emo span{display:inline-block;padding:4px;cursor:pointer}
+</style></head><body><main id="d"></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="config.js"></script><script src="cloud.js"></script>
+<script>
+const d=document.getElementById('d'),$=i=>document.getElementById(i),E=new TextEncoder(),today=()=>new Date().toLocaleDateString('en-CA');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let key,idx={},n=0,dirty=false,timer,range,pic,img,unsub;
+const b64=a=>{let s='';new Uint8Array(a).forEach(x=>s+=String.fromCharCode(x));return btoa(s)},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const lock=async o=>{let iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),data:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,E.encode(JSON.stringify(o))))}};
+const open_=async x=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(x.iv)},key,un(x.data))));
+const get=async(c,i)=>{let s=await doc_(c,i).get({source:'server'});return s.exists?open_(s.data()):null};
+function cover(){d.innerHTML=`<div class="book" onclick="gate()"><div>✿<br>My<br>Secret Diary<br>✨</div></div><p style="text-align:center">Tap the book to open · <a href="./">Home</a></p>`}
+function gate(isNew){if(!ON){d.innerHTML='<div class="page">The diary needs its database. Fill in config.js first.</div>';return}
+d.innerHTML=`<div class="page"><h2>${isNew?'Create your diary':'Unlock your diary'}</h2><form onsubmit="unlock(this,${!!isNew});return false"><input name="u" placeholder="Username" required pattern="[A-Za-z0-9_]{3,20}" autocapitalize="none"><input name="p" type="password" placeholder="Password" required minlength="6"><button>${isNew?'Create account':'Open'}</button></form><p><button onclick="gate(${!isNew})">${isNew?'I have an account':'Create account'}</button> <button onclick="cover()">Close</button></p><small>Your pages are locked with your password. If you forget it, they cannot be recovered.</small></div>`}
+async function unlock(f,isNew){let u=f.u.value.trim().toLowerCase(),p=f.p.value;try{await au[isNew?'createUserWithEmailAndPassword':'signInWithEmailAndPassword'](mail(u),p);
+let raw=await crypto.subtle.importKey('raw',E.encode(p),'PBKDF2',false,['deriveKey']);key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:E.encode('diary:'+u),iterations:200000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+idx=await get('data','contents')||{};contents()}catch(e){alert(why(e))}}
+async function go(m){if(dirty&&!await save())return;if(unsub)unsub();unsub=null;if(m<1)return contents();n=m;
+if(n%10==0){const q=['You are allowed to be both a work in progress and wonderful.','Be as gentle with yourself as you are with your friends.','Small brave steps still count.','Rest is part of growing.','Your story is still being written.','Kindness to yourself is never wasted.'];d.innerHTML=`<div class="page" style="justify-content:center;text-align:center;font:40px/1.4 'Great Vibes'">🌸<p>${q[(n/10-1)%q.length]}</p>${nav()}</div>`;return}
+try{let p=await get('pages',n)||{};edit(p);unsub=doc_('pages',n).onSnapshot(async s=>{if(s.exists&&!s.metadata.hasPendingWrites&&!dirty){let x=await open_(s.data());if(x.html!=$('text').innerHTML){$('text').innerHTML=x.html;$('title').value=x.title;$('date').value=x.date}}})}catch(e){alert('Could not load this page. Check your internet.');contents()}}
+const nav=()=>`<div class="row"><button onclick="go(${n-1})">‹ Back</button><button onclick="go(0)">Contents</button><b>${n}</b><button onclick="go(${n+1})">Next ›</button></div>`;
+function contents(){n=0;let k=Object.keys(idx).map(Number).sort((a,b)=>a-b),next=(k.at(-1)||0)+1;if(next%10==0)next++;
+d.innerHTML=`<div class="page"><h1 style="font-family:'Great Vibes'">Contents</h1>${k.map(i=>`<div class="row" onclick="go(${i})"><span>${esc(idx[i].title||'Untitled')} <small>${idx[i].date}</small></span><b>${i}</b></div>`).join('')}<p><button onclick="go(${next})">✍️ Write a new page</button> <button onclick="location.reload()">Lock diary</button></p></div>`}
+function edit(p){d.innerHTML=`<div class="page"><div class="row"><input id="date" type="date" value="${p.date||today()}"><span>Page ${n}</span></div><input id="title" placeholder="Title" value="${esc(p.title||'')}">
+<div id="tools"><select onchange="fmt('fontName',this.value)">${['Caveat','Dancing Script','Indie Flower','Shadows Into Light','Great Vibes','Playfair Display'].map(x=>`<option>${x}</option>`).join('')}</select><select onchange="fmt('fontSize',this.value)"><option value="3">Normal</option><option value="2">Small</option><option value="5">Big</option><option value="6">Huge</option></select><input type="color" value="#5a2c45" onchange="fmt('foreColor',this.value)"><button onclick="let e=$('emo');e.style.display=e.style.display=='block'?'none':'block'">😊</button></div><div id="emo"></div>
+<div id="text" contenteditable="true"></div><div id="size" class="row" hidden>Picture size <input type="range" min="20" max="100" oninput="img.style.width=this.value+'%';changed()"><button onclick="img.style.float=img.style.float=='left'?'right':'left';changed()">Switch side</button><button onclick="img.remove();$('size').hidden=true;changed()">Remove</button></div>
+<div class="row"><span><button onclick="$('file').click()">🖼️ Add picture</button><input id="file" type="file" accept="image/*" hidden onchange="pick(this.files[0])"></span><span id="st"></span><button onclick="save()">Save</button></div>${nav()}</div>`;
+let t=$('text');t.innerHTML=p.html||'';range=null;pic=null;t.oninput=$('title').oninput=$('date').onchange=changed;
+let em='';for(const[a,z]of[[0x1F600,0x1F64F],[0x1F910,0x1F92F],[0x1F970,0x1F97A],[0x1F493,0x1F49F],[0x1F337,0x1F33C],[0x1F380,0x1F38A],[0x1F431,0x1F43C]])for(let c=a;c<=z;c++)em+=`<span>${String.fromCodePoint(c)}</span>`;
+$('emo').innerHTML=em;$('emo').onpointerdown=e=>e.preventDefault();$('emo').onclick=e=>{if(e.target.tagName=='SPAN')fmt('insertText',e.target.textContent)};
+t.onclick=e=>{if(pic){let r=t.getBoundingClientRect();place(e.clientX>r.left+r.width/2?'right':'left')}else{img=e.target.tagName=='IMG'?e.target:null;$('size').hidden=!img}};
+t.onpaste=e=>{e.preventDefault();let f=[...e.clipboardData.files][0];f?pick(f):document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}}
+document.addEventListener('selectionchange',()=>{let s=getSelection(),t=$('text');if(t&&s.rangeCount&&t.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange()});
+function focus_(){$('text').focus();if(range){let s=getSelection();s.removeAllRanges();s.addRange(range)}}
+function fmt(c,v){focus_();document.execCommand(c,false,v);changed()}
+async function pick(f){if(!f)return;let b=await createImageBitmap(f),k=Math.min(1,700/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);pic=c.toDataURL('image/jpeg',.7);$('st').textContent='Now tap where the picture goes';$('file').value=''}
+function place(side){focus_();let src=pic;pic=null;document.execCommand('insertHTML',false,`<img src="${src}" style="float:${side};width:45%">`);changed()}
+function changed(){dirty=true;$('st').textContent='Saving…';clearTimeout(timer);timer=setTimeout(save,1200)}
+async function save(){clearTimeout(timer);if(!dirty)return true;let m=n,p={html:$('text').innerHTML,title:$('title').value,date:$('date').value},st=$('st');if(p.html.length>600000){st.textContent='Page is full: remove a picture';return false}
+try{dirty=false;await doc_('pages',m).set(await lock(p));idx[m]={title:p.title,date:p.date};await doc_('data','contents').set(await lock(idx));st.textContent='Saved ✓';return true}catch(e){dirty=true;st.textContent='Not saved';alert('Not saved. Check your internet and press Save.');return false}}
+addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');cover();
+</script></body></html>
