@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>My 2027</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f1e8da"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#fffdf9"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Nunito:wght@400;700&family=Kalam&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#faf7f1;--card:#ffffff;--pink:#d8c3a5;--ink:#4a3b2f;--soft:#f1e8da;--sage:#687a58;color-scheme:light}
+:root{--bg:#fffdf9;--card:#ffffff;--pink:#e9dfcc;--ink:#54463a;--soft:#f9f4ea;--sage:#687a58;color-scheme:light}:root[data-theme=dark]{--bg:#2b2622;--card:#36302b;--pink:#77685a;--ink:#f1e9de;--soft:#463e36;--sage:#b4c29c;color-scheme:dark}#mode{display:block;margin:8px 12px 0 auto}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Nunito,sans-serif;padding:env(safe-area-inset-top) 0 90px}
 main{max-width:620px;margin:auto;padding:16px}h1,h2{font-family:'Playfair Display',serif;line-height:1.2;margin:0 0 8px}h1{font-size:2rem}h2{font-size:1.2rem}
 section{background:var(--card);border-radius:6px 22px;padding:16px;margin:14px 0;border:1px solid var(--soft)}
@@ -18,7 +18,9 @@ nav button{flex:1;border:0;background:none;font-size:11px;padding:8px 0;min-widt
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cal button{padding:5px 0;font-size:12px}.cal .on{background:var(--pink)}
 .pie{width:170px;aspect-ratio:1;border-radius:50%;margin:10px auto}.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
 img,video{width:100%;border-radius:10px}
-</style></head><body><main id="app"></main><nav id="nav"></nav><script>
+</style></head><body><button id="mode" onclick="theme(document.documentElement.dataset.theme=='dark'?'light':'dark')"></button><main id="app"></main><nav id="nav"></nav><script>
+function theme(t){document.documentElement.dataset.theme=t;document.getElementById('mode').textContent=t=='dark'?'☀️ Bright mode':'🌙 Dark mode';document.querySelector('meta[name=theme-color]').content=t=='dark'?'#2b2622':'#fffdf9';try{localStorage.setItem('theme',t)}catch(e){}}
+let saved='light';try{saved=localStorage.getItem('theme')||saved}catch(e){}theme(saved);
 const BASE='tanu27';let KEY,USER;const fresh=()=>({tx:[],bal:0,balAt:0,limit:0,cls:[],plan:[],rem:[],log:[],ppl:[],journal:[],cap:{},chk:{},hol:{}});let S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Could not save on this device')}};
 const $=s=>document.querySelector(s),ymd=d=>d.toLocaleDateString('en-CA'),today=()=>ymd(new Date());
